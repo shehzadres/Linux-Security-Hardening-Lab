@@ -1,0 +1,26 @@
+name: Shell validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate shell syntax
+        run: |
+          set -eu
+          find scripts tests -type f -name '*.sh' -print0 |
+            while IFS= read -r -d '' file; do
+              bash -n "$file"
+            done
+      - name: Check patch whitespace
+        run: git diff --check
